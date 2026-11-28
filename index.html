@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Worksheet Generator</title>
+<style>
+:root{--blue:#2563eb;--ink:#172033;--muted:#64748b;--bg:#f1f5f9;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px system-ui;color:var(--ink)}
+header{background:linear-gradient(120deg,#1d4ed8,#6366f1);color:white;padding:28px 20px;text-align:center}
+header h1{margin:0 0 5px}.wrap{max-width:1100px;margin:22px auto;padding:0 15px}
+.panel{background:white;padding:20px;border-radius:16px;box-shadow:0 5px 22px #0f172a12;margin-bottom:18px}
+.modebar{display:flex;gap:8px;flex-wrap:wrap}.mode{border:1px solid #cbd5e1;background:white;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:650}.mode.active{background:var(--blue);color:white}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}.field label{display:block;font-size:.9rem;font-weight:650;margin-bottom:6px}.field input,.field select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}.checks label{display:flex;align-items:center;gap:7px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{border:0;padding:12px 18px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#e2e8f0}
+.preview{border:1px dashed #94a3b8;background:#f8fafc}.worksheet{background:white;padding:25px;border-radius:10px;min-height:200px}.studentline{display:flex;justify-content:space-between;margin:10px 0 15px}
+.questions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 18px}.q{font:14pt Consolas,'Courier New',monospace;min-height:26px;break-inside:avoid}.q .blank{display:inline-block;border-bottom:1px solid #222;min-width:30px;margin-left:3px}
+.stackfrac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1;margin:0 2px;font-family:Consolas,'Courier New',monospace;font-size:inherit}.stackfrac .top{border-bottom:1px solid currentColor;padding:0 2px 1px}.stackfrac .bottom{padding:1px 2px 0}
+.answers{border-top:1px dashed #888;margin-top:20px;padding-top:10px}.answers ol{columns:3}.notice{background:#eff6ff;border-radius:12px;padding:12px;color:#1e40af;margin-top:12px}
+.topiclist{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.topiclist label{background:#f1f5f9;padding:9px;border-radius:8px}.groupbox{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-top:12px}.groupbox h3{margin:0 0 8px}.groupbox .topiclist{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.shape{display:inline-flex;gap:2px;letter-spacing:1px}.shape span{display:inline-block;width:15px;height:15px;border:1px solid #222;text-align:center;line-height:14px}
+@media(max-width:700px){.questions{grid-template-columns:repeat(2,minmax(0,1fr))}.worksheet{padding:14px}}
+@media print{
+ @page{margin:8mm}
+ html,body{background:white!important;margin:0!important;padding:0!important}
+ body{font-size:12pt}
+ header,.wrap>section:first-child,.preview>h2,.preview>p,.actions,.notice{display:none!important}
+ .wrap{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
+ .panel.preview{display:block!important;visibility:visible!important;border:0!important;box-shadow:none!important;background:white!important;padding:0!important;margin:0!important}
+ #sheet{display:block!important;visibility:visible!important;position:static!important;width:auto!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:white!important}
+ #sheet *{visibility:visible!important}
+ .questions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px 10px!important}
+ .q{font:14pt Consolas,'Courier New',monospace!important;min-height:22px!important;break-inside:avoid}
+ .answers{display:block!important;break-before:page!important;border:0!important}
+ .answers ol{columns:3}
+}
+</style>
+</head>
+<body>
+<header><h1>🧮 Maths Worksheet Generator</h1><p>Make your own maths practice sheets and print them as PDF</p></header>
+<div class="wrap">
+<section class="panel">
+<h2>1. Choose worksheet type</h2>
+<div class="modebar" id="modes">
+<button class="mode active" data-mode="operations">Operations</button>
+<button class="mode" data-mode="factors">LCM / HCF</button>
+<button class="mode" data-mode="numberorder">Predecessor / Successor</button>
+<button class="mode" data-mode="statistics">Statistics</button>
+<button class="mode" data-mode="algebra">Algebra & expressions</button>
+<button class="mode" data-mode="fractions">Fractions</button>
+<button class="mode" data-mode="tables">Tables test</button>
+<button class="mode" data-mode="mixed">Mixed worksheet</button>
+</div>
+<div id="controls" class="fields"></div>
+<div class="checks" id="options"></div>
+<div class="actions"><button class="btn primary" id="generate">🎲 Generate worksheet</button><button class="btn secondary" id="print">🖨️ Print / Save as PDF</button></div>
+<div class="notice">Tip: In the print dialog, choose <b>Save as PDF</b> to save a PDF file.</div>
+</section>
+<section class="panel preview"><h2>2. Worksheet preview</h2><p class="small">Your generated worksheet will appear below.</p><div id="sheet" class="worksheet"><h2>Maths Practice</h2><p>Choose a worksheet type and press Generate worksheet.</p></div></section>
+</div>
+<script>
+const modes=document.querySelectorAll('.mode'),controls=document.getElementById('controls'),options=document.getElementById('options'),sheet=document.getElementById('sheet');let mode='addition',lastQuestions=[],showKey=false;
+const configs={operations:[['min','Minimum',0],['max','Maximum',100],['count','Questions',30]],factors:[['min','Minimum',2],['max','Maximum',50],['count','Questions',20]],numberorder:[['min','Minimum',1],['max','Maximum',1000],['count','Questions',20]],statistics:[['min','Minimum',1],['max','Maximum',50],['count','Questions',15]],fractions:[['min','Maximum denominator',12],['count','Questions',20]],addition:[['min','Minimum',0],['max','Maximum',100],['count','Questions',25]],subtraction:[['min','Minimum',0],['max','Maximum',100],['count','Questions',25]],multiplication:[['min','Minimum',1],['max','Maximum',12],['count','Questions',25]],division:[['min','Minimum dividend',1],['max','Maximum dividend',144],['count','Questions',25]],lcm:[['min','Minimum',2],['max','Maximum',20],['count','Questions',20]],hcf:[['min','Minimum',2],['max','Maximum',100],['count','Questions',20]],algebra:[['min','Minimum value',1],['max','Maximum value',20],['count','Questions',20]],squares:[['min','Minimum',1],['max','Maximum',30],['count','Questions',25]],median:[['min','Minimum',1],['max','Maximum',50],['count','Questions',15]],mode:[['min','Minimum',1],['max','Maximum',20],['count','Questions',15]],average:[['min','Minimum',1],['max','Maximum',50],['count','Questions',15]],successor:[['min','Minimum',1],['max','Maximum',1000],['count','Questions',20]],predecessor:[['min','Minimum',1],['max','Maximum',1000],['count','Questions',20]],mixedfraction:[['min','Minimum denominator',2],['max','Maximum denominator',12],['count','Questions',15]],fraction:[['min','Minimum denominator',2],['max','Maximum denominator',12],['count','Questions',20]],tables:[['tableFrom','Tables from',1],['tableTo','Tables to',12],['multFrom','Multiplier from',1],['multTo','Multiplier to',12]],mixed:[['min','Minimum value',1],['max','Maximum value',100],['count','Total questions',40]]};
+function field(id,label,val){return `<div class="field"><label for="${id}">${label}</label><input type="number" id="${id}" value="${val}" step="1"></div>`}
+function renderControls(){
+ controls.innerHTML=(configs[mode]||[]).map(c=>field(c[0],c[1],c[2])).join('');
+ options.innerHTML='';let checks='';
+ const groups={
+ operations:['addition','subtraction','multiplication','division'],
+ factors:['lcm','hcf'],
+ numberorder:['predecessor','successor'],
+ statistics:['median','mode','average'],
+ fractions:['fraction','fractionconvert','shaded']
+ };
+ if(groups[mode]) checks+='<div class="groupbox"><h3>Select question types</h3><div class="topiclist">'+groups[mode].map(t=>`<label><input type="checkbox" class="groupTopic" value="${t}" checked> ${topicName(t)}</label>`).join('')+'</div></div>';
+ if(['subtraction','operations','mixed'].includes(mode))checks+='<label><input type="checkbox" id="nonnegative" checked> Avoid negative answers</label>';
+ if(['division','operations','mixed'].includes(mode))checks+='<label><input type="checkbox" id="exact" checked> Whole-number division</label>';
+ if(mode==='tables')checks+='<label><input type="checkbox" id="tableRandom"> Randomize table test order</label>';
+ if(mode==='algebra')checks+='<div class="topiclist"><label><input type="checkbox" id="algebraNumeric" checked> Numbers only</label><label><input type="checkbox" id="algebraLetters"> Variables only</label><label><input type="checkbox" id="algebraBoth" checked> Numbers + variables</label></div>';
+ if(mode==='fractions')checks+='<div class="groupbox"><h3>Fraction question types</h3><div class="topiclist">'+['fraction','fractionconvert','shaded'].map(t=>`<label><input type="checkbox" class="groupTopic" value="${t}" checked> ${topicName(t)}</label>`).join('')+'</div><div class="topiclist"><label><input type="checkbox" id="fracAdd" checked> Add</label><label><input type="checkbox" id="fracSub" checked> Subtract</label><label><input type="checkbox" id="fracMul" checked> Multiply</label><label><input type="checkbox" id="fracDiv" checked> Divide</label></div><div class="topiclist"><label><input type="checkbox" id="convertProper" checked> Convert to proper fraction</label><label><input type="checkbox" id="convertImproper" checked> Convert to improper fraction</label><label><input type="checkbox" id="convertMixed" checked> Convert to mixed fraction</label></div></div>';
+ if(mode==='mixed')checks+='<div class="groupbox"><h3>Choose categories and question types</h3>'+Object.entries({Operations:['addition','subtraction','multiplication','division'], 'LCM / HCF':['lcm','hcf'],'Number order':['predecessor','successor'],'Statistics':['median','mode','average'],'Algebra':['algebra'],'Fractions':['fraction','fractionconvert','shaded'],'Squares':['squares']}).map(([group,ts])=>`<p><b>${group}</b></p><div class="topiclist">${ts.map(t=>`<label><input type="checkbox" class="mixTopic" value="${t}" checked> ${topicName(t)}</label>`).join('')}</div>`).join('')+'</div>';
+ checks+='<label><input type="checkbox" id="randomRange"> Randomize within selected ranges</label>';
+ options.innerHTML=checks;
+}
+modes.forEach(b=>b.onclick=()=>{modes.forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode;renderControls()});renderControls();
+function val(id){return Math.max(0,Number(document.getElementById(id)?.value||0))}function rand(a,b){a=Math.floor(a);b=Math.floor(b);if(b<a)[a,b]=[b,a];return Math.floor(Math.random()*(b-a+1))+a}function gcd(a,b){while(b){[a,b]=[b,a%b]}return a||1}function lcm(a,b){return a===0||b===0?0:Math.abs(a*b)/gcd(a,b)}function frac(a,b){return `${a}/${b}`}function formatFractions(str){return String(str).replace(/(\d+)\/(\d+)/g,(_,n,d)=>`<span class=\"stackfrac\"><span class=\"top\">${n}</span><span class=\"bottom\">${d}</span></span>`)}
+function topicName(t){return ({addition:'Addition',subtraction:'Subtraction',multiplication:'Multiplication',division:'Division',lcm:'LCM',hcf:'HCF',algebra:'Algebra / expressions',squares:'Squares',median:'Median',mode:'Mode',average:'Average',successor:'Successor',predecessor:'Predecessor',fraction:'Fraction operations',fractionconvert:'Fraction conversions',shaded:'What fraction is shaded?'})[t]||t}
+function question(t,min,max){let a=rand(min,max),b=rand(min,max),c,txt,ans;switch(t){case'addition':txt=`${a} + ${b} =`;ans=a+b;break;case'subtraction':if(document.getElementById('nonnegative')?.checked&&b>a)[a,b]=[b,a];txt=`${a} − ${b} =`;ans=a-b;break;case'multiplication':txt=`${a} × ${b} =`;ans=a*b;break;case'division':b=rand(1,Math.max(1,max));if(document.getElementById('exact')?.checked){let divs=[];for(let d=1;d<=a;d++)if(a%d===0)divs.push(d);b=divs[rand(0,divs.length-1)]}txt=`${a} ÷ ${b} =`;ans=a/b;break;case'lcm':txt=`LCM of ${a} and ${b} =`;ans=lcm(a,b);break;case'hcf':txt=`HCF of ${a} and ${b} =`;ans=gcd(a,b);break;case'squares':txt=`${a}² =`;ans=a*a;break;case'successor':txt=`Successor of ${a} =`;ans=a+1;break;case'predecessor':txt=`Predecessor of ${a} =`;ans=a-1;break;case'median':{let ns=Array.from({length:5},()=>rand(min,max)).sort((x,y)=>x-y);txt=`Find median: ${ns.join(', ')}`;ans=ns[2];break}case'mode':{let base=rand(min,max),ns=[base,base,base,rand(min,max),rand(min,max)].sort((x,y)=>x-y);txt=`Find mode: ${ns.join(', ')}`;ans=base;break}case'average':{let ns=Array.from({length:4},()=>rand(min,max));txt=`Find average: ${ns.join(', ')}`;ans=ns.reduce((x,y)=>x+y,0)/4;break}case'shaded':{b=rand(3,10);a=rand(1,b-1);let shapes=[['■','□'],['●','○'],['▲','△'],['▰','▱']];let sh=shapes[rand(0,shapes.length-1)];let shapeHTML=Array.from({length:b},(_,i)=>i<a?sh[0]:sh[1]).join(' ');txt=`What fraction is shaded? <span class="shape" style="font-family:Arial,sans-serif;font-size:16pt;letter-spacing:2px">${shapeHTML}</span>`;ans=`${a}/${b}`;break}case'fractionconvert':{let types=[];if(document.getElementById('convertProper')?.checked)types.push('proper');if(document.getElementById('convertImproper')?.checked)types.push('improper');if(document.getElementById('convertMixed')?.checked)types.push('mixed');if(!types.length)types=['mixed'];let ty=types[rand(0,types.length-1)],d=rand(2,Math.max(3,max)),n;if(ty==='proper'){n=rand(1,d-1);txt=`Convert ${n}/${d} to a decimal or simplest form`;ans=`${n}/${d} (already proper)`}else if(ty==='improper'){n=rand(d+1,d*4);txt=`Convert ${n}/${d} to a proper fraction equivalent`;ans=`${n}/${d} (simplify if possible)`}else{n=rand(d+1,d*4);txt=`Convert ${n}/${d} to a mixed fraction`;ans=`${Math.floor(n/d)} ${n%d}/${d}`}break}case'fraction':{let ops=['+','−','×','÷'].filter(op=>document.getElementById({'+':'fracAdd','−':'fracSub','×':'fracMul','÷':'fracDiv'}[op])?.checked);if(!ops.length)ops=['+'];let op=ops[rand(0,ops.length-1)];let den1=rand(2,max),den2=rand(2,max),n1=rand(1,den1-1),n2=rand(1,den2-1);if(document.getElementById('improper')?.checked&&Math.random()<.5){n1=rand(den1,den1*3);n2=rand(den2,den2*3)}txt=`${frac(n1,den1)} ${op} ${frac(n2,den2)} =`;ans=op==='+'?`${n1*den2+n2*den1}/${den1*den2}`:op==='−'?`${n1*den2-n2*den1}/${den1*den2}`:op==='×'?`${n1*n2}/${den1*den2}`:`${n1*den2}/${den1*n2}`;break}case'algebra':{let opts=[];if(document.getElementById('algebraNumeric')?.checked)opts.push('num');if(document.getElementById('algebraLetters')?.checked)opts.push('var');if(document.getElementById('algebraBoth')?.checked)opts.push('both');if(!opts.length)opts=['both'];let typ=opts[rand(0,opts.length-1)];if(typ==='num'){let f=rand(0,2);if(f===0){c=rand(min,max);txt=`${a} + (${b} + ${c}) =`;ans=a+b+c}else if(f===1){c=rand(min,max);txt=`${a}(${b} + ${c}) =`;ans=`${a*b} + ${a*c}`}else{txt=`${a}(${b} + ${rand(min,max)}) =`;ans='expand'}}else if(typ==='var'){let forms=['(x + a)(x − a)','(a + b)(a − b)','x + (x + x)','a(b + c)'];let f=forms[rand(0,forms.length-1)];txt=f+' =';ans='expand / simplify'}else{let f=rand(0,6);if(f===0){c=rand(min,max);txt=`${a} + (x + ${b}) =`;ans=`x + ${a+b}`}else if(f===1){txt=`${a}(${b} + ${c=rand(min,max)}) =`;ans=a*(b+c)}else if(f===2){txt=`${a}(${b} + x) =`;ans=`${a*b} + ${a}x`}else if(f===3){txt=`(${a} + x)(${b} − x) =`;ans='expand'}else if(f===4){txt=`${a} + (x + ${b}) =`;ans=`x + ${a+b}`}else if(f===5){c=rand(min,max);txt=`${a}(${b} + ${c}) =`;ans=a*(b+c)}else{txt=`${a} + (x + ${b}) =`;ans=`x + ${a+b}`}}break}default:txt=`${a} + ${b} =`;ans=a+b}return{text:txt,answer:ans}}
+function create(){let min=val('min'),max=val('max');if(max<min)[min,max]=[max,min];let count=Math.min(500,Math.max(1,val('count'))),qs=[];
+ if(mode==='tables'){let tf=val('tableFrom'),tt=val('tableTo'),mf=val('multFrom'),mt=val('multTo');if(tt<tf)[tf,tt]=[tt,tf];if(mt<mf)[mf,mt]=[mt,mf];for(let a=tf;a<=tt;a++)for(let b=mf;b<=mt;b++)qs.push({text:`${a} × ${b} =`,answer:a*b});if(document.getElementById('tableRandom')?.checked){for(let i=qs.length-1;i>0;i--){let j=rand(0,i);[qs[i],qs[j]]=[qs[j],qs[i]]}}}
+ else {let types=[];if(mode==='mixed')types=[...document.querySelectorAll('.mixTopic:checked')].map(x=>x.value);else if(['operations','factors','numberorder','statistics','fractions'].includes(mode))types=[...document.querySelectorAll('.groupTopic:checked')].map(x=>x.value);else types=[mode];if(!types.length){alert('Tick at least one question type.');return}for(let i=0;i<count;i++){let t=types[rand(0,types.length-1)];qs.push(question(t,min,max))}}
+ lastQuestions=qs;showKey=true;renderSheet()}
+function renderSheet(){let title=mode==='mixed'?'Mixed Maths Worksheet':mode==='tables'?'Multiplication Tables Test':topicName(mode)+' Maths Test';let selected=mode==='mixed'?[...document.querySelectorAll('.mixTopic:checked')].map(x=>topicName(x.value)):['operations','factors','numberorder','statistics','fractions'].includes(mode)?[...document.querySelectorAll('.groupTopic:checked')].map(x=>topicName(x.value)):[topicName(mode)];sheet.innerHTML=`<h2>${title}</h2><p><b>Topics:</b> ${selected.join(', ')}</p><div class="studentline"><span>Name: ______________________</span><span>Date: ______________</span></div><div class="questions">${lastQuestions.map((q,i)=>`<div class="q">${i+1}. ${formatFractions(q.text)}<span class="blank"></span></div>`).join('')}</div>${showKey?`<div class="answers"><h3>Answer key</h3><ol>${lastQuestions.map(q=>`<li>${formatFractions(q.answer)}</li>`).join('')}</ol></div>`:''}`}
+document.getElementById('generate').onclick=create;document.getElementById('print').onclick=()=>{if(!lastQuestions.length)create();document.body.classList.remove('show-answers','hide-answers');window.print()};window.onafterprint=()=>document.body.classList.remove('show-answers','hide-answers');
+</script>
+</body></html>
